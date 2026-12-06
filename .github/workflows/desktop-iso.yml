@@ -1,0 +1,76 @@
+name: Apokolips Desktop ISO
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "desktop/live-build/**"
+      - ".github/workflows/desktop-iso.yml"
+      - "docs/HYBRID_ARCHITECTURE.md"
+  pull_request:
+    paths:
+      - "desktop/live-build/**"
+      - ".github/workflows/desktop-iso.yml"
+      - "docs/HYBRID_ARCHITECTURE.md"
+
+permissions:
+  contents: read
+
+jobs:
+  build-desktop-iso:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install Debian Live build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes \
+            live-build debootstrap squashfs-tools xorriso \
+            grub-pc-bin grub-efi-amd64-bin syslinux-common isolinux \
+            mtools dosfstools
+
+      - name: Configure Apokolips Desktop
+        working-directory: desktop/live-build
+        run: |
+          sudo lb config \
+            --mode debian \
+            --system live \
+            --distribution trixie \
+            --architectures amd64 \
+            --archive-areas "main contrib non-free non-free-firmware" \
+            --binary-image iso-hybrid \
+            --bootloaders "grub-efi syslinux" \
+            --debian-installer none \
+            --apt-recommends false \
+            --apt-indices false \
+            --firmware-binary true \
+            --firmware-chroot true \
+            --memtest none \
+            --iso-application "Apokolips OS Desktop" \
+            --iso-publisher "Apokolips Project" \
+            --iso-volume "APOKOLIPS_DESKTOP" \
+            --bootappend-live "boot=live components hostname=apokolips username=apokolips"
+
+      - name: Build live ISO
+        working-directory: desktop/live-build
+        run: sudo lb build
+
+      - name: Verify ISO artifact
+        working-directory: desktop/live-build
+        run: |
+          test -s live-image-amd64.hybrid.iso
+          file live-image-amd64.hybrid.iso
+          sha256sum live-image-amd64.hybrid.iso | tee SHA256SUMS
+
+      - name: Upload Apokolips Desktop ISO
+        uses: actions/upload-artifact@v4
+        with:
+          name: apokolips-desktop-preview-amd64
+          path: |
+            desktop/live-build/live-image-amd64.hybrid.iso
+            desktop/live-build/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 14
