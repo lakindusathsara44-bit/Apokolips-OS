@@ -39,7 +39,7 @@ jobs:
             --mode debian \
             --system live \
             --distribution trixie \
-            --architectures amd64 \
+            --architecture amd64 \
             --archive-areas "main contrib non-free non-free-firmware" \
             --binary-image iso-hybrid \
             --bootloaders "grub-efi syslinux" \
