@@ -1,0 +1,43 @@
+# Apokolips Desktop Preview — lightweight XFCE live environment
+live-boot
+live-config
+live-config-systemd
+linux-image-amd64
+systemd-sysv
+
+# Desktop and display
+xserver-xorg
+xfce4
+xfce4-goodies
+lightdm
+xfce4-terminal
+xfce4-whiskermenu-plugin
+thunar
+gvfs
+gvfs-backends
+udisks2
+policykit-1
+
+# Networking and browser
+network-manager
+network-manager-gnome
+firefox-esr
+curl
+wget
+ca-certificates
+
+# Hardware support
+firmware-linux
+firmware-amd-graphics
+firmware-realtek
+pciutils
+usbutils
+
+# Apokolips desktop utilities and appearance
+arc-theme
+papirus-icon-theme
+fonts-dejavu
+htop
+git
+sudo
+vim-tiny
